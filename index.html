@@ -48,6 +48,7 @@
     nav {
       display: flex; gap: 6px; overflow-x: auto;
       padding: 8px 0 16px; scrollbar-width: none;
+      position: sticky; top: 0; z-index: 1; background: var(--bg);
     }
     nav::-webkit-scrollbar { display: none; }
     nav button {
@@ -62,6 +63,7 @@
     .dag {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 16px; padding: 18px; margin-bottom: 14px;
+      scroll-margin-top: 70px;
     }
     .dag h2 { margin: 0 0 12px; font-size: 1.2rem; display: flex; align-items: center; gap: 8px; }
     .badge {
@@ -101,7 +103,7 @@
 
     const idagIndex = (new Date().getDay() + 6) % 7; // måndag = 0
     let vald = idagIndex;
-    let helaVeckan = false;
+    let helaVeckan = true;
 
     document.getElementById("datum").textContent =
       new Date().toLocaleDateString("sv-SE", { weekday: "long", day: "numeric", month: "long" });
