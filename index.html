@@ -19,6 +19,7 @@
       --accent: #2f6b4f;
       --accent-soft: #e3efe8;
       --border: #e4e1da;
+      --fel: #c0392b;
       --d0: #d9483b; --d1: #e07b1f; --d2: #c29a00; --d3: #2f8f4e;
       --d4: #1f8a9a; --d5: #3b6fd9; --d6: #8a4fd1;
     }
@@ -31,6 +32,7 @@
         --accent: #6fc49a;
         --accent-soft: #23352c;
         --border: #2c312e;
+        --fel: #f07a6e;
         --d0: #f07a6e; --d1: #f3a35a; --d2: #e6c84a; --d3: #6cc98a;
         --d4: #5cc3d1; --d5: #7ea2f0; --d6: #b88cf0;
       }
@@ -49,6 +51,35 @@
     h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.02em; }
     .sub { color: var(--muted); margin: 4px 0 0; }
 
+    /* Ändra-formulär */
+    .redigera {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 4px 18px; margin: 8px 0 4px;
+    }
+    .redigera summary { cursor: pointer; padding: 12px 0; font-weight: 600; color: var(--accent); }
+    .redigera form { display: grid; gap: 10px; padding-bottom: 16px; }
+    .rad { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { font-size: 0.8rem; color: var(--muted); display: grid; gap: 4px; }
+    select, input, textarea {
+      font: inherit; font-size: 16px; color: var(--text); background: var(--bg);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px; width: 100%;
+    }
+    textarea { resize: vertical; min-height: 64px; }
+    .knapp {
+      font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 12px;
+      background: var(--accent); color: var(--bg); cursor: pointer;
+    }
+    .knapp:disabled { opacity: 0.6; cursor: wait; }
+    .status { font-size: 0.85rem; min-height: 1.2em; margin: 0; }
+    .status.fel { color: var(--fel); }
+    .status.ok { color: var(--accent); }
+    .nyckel { border-top: 1px solid var(--border); padding-top: 10px; }
+    .nyckel summary { font-weight: 500; font-size: 0.85rem; color: var(--muted); padding: 4px 0; }
+    .nyckel ol { font-size: 0.85rem; color: var(--muted); padding-left: 20px; margin: 8px 0; }
+    .nyckel a { color: var(--accent); }
+    .nyckel .rad2 { display: flex; gap: 8px; }
+    .nyckel .rad2 .knapp { padding: 10px 14px; }
+
     nav {
       display: flex; gap: 6px; overflow-x: auto;
       padding: 8px 0 16px; scrollbar-width: none;
@@ -57,11 +88,10 @@
     nav::-webkit-scrollbar { display: none; }
     nav button {
       flex: 1 0 auto; min-width: 44px;
-      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      border: 2px solid var(--dag); background: var(--card); color: var(--text);
       border-radius: 999px; padding: 8px 12px; font: inherit; font-size: 0.9rem;
       cursor: pointer;
     }
-    nav button { border-color: var(--dag); border-width: 2px; }
     nav button.idag { font-weight: 700; }
     nav button.vald { background: var(--dag); color: var(--bg); font-weight: 600; }
 
@@ -77,8 +107,13 @@
       font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
       background: var(--dag); color: var(--bg); padding: 3px 8px; border-radius: 999px;
     }
-    .maltid { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--dag) 20%, var(--border)); }
+    .maltid {
+      display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 10px 0;
+      border-top: 1px solid color-mix(in srgb, var(--dag) 20%, var(--border));
+      cursor: pointer;
+    }
     .maltid:first-of-type { border-top: 0; }
+    .maltid:hover .mat { text-decoration: underline dotted; }
     .maltid .typ { color: var(--muted); font-size: 0.85rem; padding-top: 2px; }
     .maltid .mat { font-weight: 500; }
 
@@ -94,13 +129,45 @@
       <h1>Matschema</h1>
       <p class="sub" id="datum"></p>
     </header>
+
+    <details class="redigera" id="redigera">
+      <summary>✏️ Ändra måltid</summary>
+      <form id="form">
+        <div class="rad">
+          <label>Dag <select id="f-dag"></select></label>
+          <label>Måltid <select id="f-maltid"></select></label>
+        </div>
+        <label>Vad ska du äta? <textarea id="f-text" rows="2"></textarea></label>
+        <button class="knapp" id="spara" type="submit">Spara</button>
+        <p class="status" id="status"></p>
+
+        <details class="nyckel" id="nyckel">
+          <summary>GitHub-nyckel</summary>
+          <ol>
+            <li>Öppna <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → ny token</a>.</li>
+            <li>Under <b>Repository access</b>: välj <i>Only select repositories</i> → <b>matschema</b>.</li>
+            <li>Under <b>Permissions → Contents</b>: välj <b>Read and write</b>.</li>
+            <li>Skapa, kopiera nyckeln och klistra in här. Den sparas bara i den här webbläsaren.</li>
+          </ol>
+          <div class="rad2">
+            <input id="f-token" type="password" placeholder="github_pat_…" autocomplete="off">
+            <button class="knapp" id="spara-token" type="button">Spara</button>
+          </div>
+        </details>
+      </form>
+    </details>
+
     <nav id="dagar"></nav>
     <section id="innehall"></section>
-    <button class="vy-knapp" id="vy">Visa hela veckan</button>
+    <button class="vy-knapp" id="vy">Visa en dag</button>
   </main>
 
   <script src="meny.js"></script>
   <script>
+    const REPO = "Digitalbrotha/matschema";
+    const FIL = "meny.js";
+    const API = `https://api.github.com/repos/${REPO}/contents/${FIL}`;
+
     const DAGAR = [
       ["mandag", "Måndag", "Mån"], ["tisdag", "Tisdag", "Tis"], ["onsdag", "Onsdag", "Ons"],
       ["torsdag", "Torsdag", "Tor"], ["fredag", "Fredag", "Fre"],
@@ -108,44 +175,176 @@
     ];
     const MALTIDER = [["frukost", "Frukost"], ["lunch", "Lunch"], ["mellis", "Mellis"], ["middag", "Middag"]];
 
+    let meny = typeof MENY !== "undefined" ? MENY : {};
     const idagIndex = (new Date().getDay() + 6) % 7; // måndag = 0
     let vald = idagIndex;
     let helaVeckan = true;
 
-    document.getElementById("datum").textContent =
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    // ---------- lagring av nyckel ----------
+    const hamtaToken = () => { try { return localStorage.getItem("gh-token") || ""; } catch { return ""; } };
+    const sparaToken = t => { try { t ? localStorage.setItem("gh-token", t) : localStorage.removeItem("gh-token"); } catch {} };
+
+    // ---------- base64 <-> UTF-8 ----------
+    const fran64 = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), c => c.charCodeAt(0)));
+    const till64 = str => {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin);
+    };
+
+    // ---------- visa ----------
+    $("datum").textContent =
       new Date().toLocaleDateString("sv-SE", { weekday: "long", day: "numeric", month: "long" });
 
     function dagKort(i) {
       const [nyckel, namn] = DAGAR[i];
-      const dag = MENY[nyckel] || {};
+      const dag = meny[nyckel] || {};
       const rader = MALTIDER.map(([k, etikett]) =>
-        `<div class="maltid"><div class="typ">${etikett}</div><div class="mat">${dag[k] || "–"}</div></div>`
+        `<div class="maltid" data-dag="${nyckel}" data-maltid="${k}"><div class="typ">${etikett}</div><div class="mat">${esc(dag[k] || "–")}</div></div>`
       ).join("");
       const badge = i === idagIndex ? '<span class="badge">Idag</span>' : "";
       return `<article class="dag" style="--dag:var(--d${i})"><h2>${namn} ${badge}</h2>${rader}</article>`;
     }
 
     function rita() {
-      document.getElementById("dagar").innerHTML = DAGAR.map(([, , kort], i) =>
+      $("dagar").innerHTML = DAGAR.map(([, , kort], i) =>
         `<button data-i="${i}" style="--dag:var(--d${i})" class="${i === idagIndex ? "idag" : ""} ${!helaVeckan && i === vald ? "vald" : ""}">${kort}</button>`
       ).join("");
-      document.getElementById("innehall").innerHTML = helaVeckan
-        ? DAGAR.map((_, i) => dagKort(i)).join("")
-        : dagKort(vald);
-      document.getElementById("vy").textContent = helaVeckan ? "Visa en dag" : "Visa hela veckan";
+      $("innehall").innerHTML = helaVeckan ? DAGAR.map((_, i) => dagKort(i)).join("") : dagKort(vald);
+      $("vy").textContent = helaVeckan ? "Visa en dag" : "Visa hela veckan";
     }
 
-    document.getElementById("dagar").addEventListener("click", e => {
+    $("dagar").addEventListener("click", e => {
       const b = e.target.closest("button");
       if (!b) return;
       vald = Number(b.dataset.i);
-      if (helaVeckan) {
-        document.querySelectorAll(".dag")[vald].scrollIntoView({ behavior: "smooth", block: "start" });
-      } else rita();
+      if (helaVeckan) document.querySelectorAll(".dag")[vald].scrollIntoView({ behavior: "smooth", block: "start" });
+      else rita();
     });
-    document.getElementById("vy").addEventListener("click", () => { helaVeckan = !helaVeckan; rita(); });
+    $("vy").addEventListener("click", () => { helaVeckan = !helaVeckan; rita(); });
 
+    // Klicka på en måltid -> fyll i formuläret
+    $("innehall").addEventListener("click", e => {
+      const m = e.target.closest(".maltid");
+      if (!m) return;
+      $("f-dag").value = m.dataset.dag;
+      $("f-maltid").value = m.dataset.maltid;
+      fyllText();
+      $("redigera").open = true;
+      $("redigera").scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => $("f-text").focus({ preventScroll: true }), 300);
+    });
+
+    // ---------- formulär ----------
+    $("f-dag").innerHTML = DAGAR.map(([k, namn]) => `<option value="${k}">${namn}</option>`).join("");
+    $("f-maltid").innerHTML = MALTIDER.map(([k, namn]) => `<option value="${k}">${namn}</option>`).join("");
+    $("f-dag").value = DAGAR[idagIndex][0];
+
+    function fyllText() {
+      $("f-text").value = (meny[$("f-dag").value] || {})[$("f-maltid").value] || "";
+    }
+    $("f-dag").addEventListener("change", fyllText);
+    $("f-maltid").addEventListener("change", fyllText);
+    fyllText();
+
+    function status(text, typ = "") {
+      $("status").textContent = text;
+      $("status").className = "status " + typ;
+    }
+
+    $("f-token").value = hamtaToken();
+    $("spara-token").addEventListener("click", () => {
+      sparaToken($("f-token").value.trim());
+      $("nyckel").open = false;
+      status(hamtaToken() ? "Nyckeln är sparad." : "Nyckeln är borttagen.", "ok");
+    });
+
+    function byggFil(m) {
+      let s = "// ============================================\n" +
+              "//  DITT MATSCHEMA – ändra här!\n" +
+              "//  Redigera texten mellan citattecknen och\n" +
+              "//  spara/committa, så uppdateras sidan.\n" +
+              "//  (Kan även ändras direkt på sidan.)\n" +
+              "// ============================================\n\n" +
+              "const MENY = {\n";
+      for (const [k] of DAGAR) {
+        s += `  ${k}: {\n`;
+        for (const [mk] of MALTIDER) s += `    ${mk}: ${JSON.stringify((m[k] || {})[mk] || "")},\n`;
+        s += "  },\n";
+      }
+      return s + "};\n";
+    }
+
+    const tolkaFil = text => new Function(text + "\n;return MENY;")();
+
+    function headers(token) {
+      const h = { Accept: "application/vnd.github+json" };
+      if (token) h.Authorization = "Bearer " + token;
+      return h;
+    }
+
+    $("form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const token = hamtaToken();
+      if (!token) {
+        $("nyckel").open = true;
+        status("Lägg in en GitHub-nyckel först (se nedan).", "fel");
+        return;
+      }
+      const dag = $("f-dag").value, maltid = $("f-maltid").value, text = $("f-text").value.trim();
+      const dagNamn = DAGAR.find(d => d[0] === dag)[1];
+      $("spara").disabled = true;
+      status("Sparar…");
+      try {
+        // Hämta senaste versionen så att inget skrivs över
+        const r = await fetch(API + "?t=" + Date.now(), { headers: headers(token), cache: "no-store" });
+        if (r.status === 401) throw new Error("Nyckeln fungerar inte – kontrollera den.");
+        if (!r.ok) throw new Error("Kunde inte hämta menyn (" + r.status + ").");
+        const fil = await r.json();
+        const ny = tolkaFil(fran64(fil.content));
+        ny[dag] = ny[dag] || {};
+        ny[dag][maltid] = text;
+
+        const put = await fetch(API, {
+          method: "PUT",
+          headers: { ...headers(token), "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: `${dagNamn} ${maltid}: ${text || "(tom)"}`,
+            content: till64(byggFil(ny)),
+            sha: fil.sha,
+          }),
+        });
+        if (put.status === 401 || put.status === 403) throw new Error("Nyckeln saknar skrivbehörighet (Contents: Read and write).");
+        if (put.status === 409) throw new Error("Menyn ändrades samtidigt – försök igen.");
+        if (!put.ok) throw new Error("Kunde inte spara (" + put.status + ").");
+
+        meny = ny;
+        rita();
+        status(`Sparat! ${dagNamn} – ${maltid} är uppdaterad.`, "ok");
+      } catch (err) {
+        status(err.message || "Något gick fel.", "fel");
+      } finally {
+        $("spara").disabled = false;
+      }
+    });
+
+    // ---------- start ----------
     rita();
+
+    // Hämta senaste menyn direkt från GitHub (GitHub Pages kan ligga en minut efter)
+    fetch(API + "?t=" + Date.now(), { headers: headers(hamtaToken()), cache: "no-store" })
+      .then(r => r.ok ? r.json() : null)
+      .then(fil => {
+        if (!fil) return;
+        meny = tolkaFil(fran64(fil.content));
+        rita();
+        if (!$("redigera").open) fyllText();
+      })
+      .catch(() => {});
   </script>
 </body>
 </html>
