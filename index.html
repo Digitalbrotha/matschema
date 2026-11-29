@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Matschema</title>
+  <meta name="theme-color" content="#2f6b4f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Matschema">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --card: #ffffff;
+      --text: #1f2421;
+      --muted: #6b726d;
+      --accent: #2f6b4f;
+      --accent-soft: #e3efe8;
+      --border: #e4e1da;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141715;
+        --card: #1e2220;
+        --text: #eceee9;
+        --muted: #9aa39d;
+        --accent: #6fc49a;
+        --accent-soft: #23352c;
+        --border: #2c312e;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      padding: env(safe-area-inset-top) 16px 40px;
+    }
+    main { max-width: 720px; margin: 0 auto; }
+    header { padding: 24px 0 12px; }
+    h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); margin: 4px 0 0; }
+
+    nav {
+      display: flex; gap: 6px; overflow-x: auto;
+      padding: 8px 0 16px; scrollbar-width: none;
+    }
+    nav::-webkit-scrollbar { display: none; }
+    nav button {
+      flex: 1 0 auto; min-width: 44px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      border-radius: 999px; padding: 8px 12px; font: inherit; font-size: 0.9rem;
+      cursor: pointer;
+    }
+    nav button.idag { border-color: var(--accent); }
+    nav button.vald { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+
+    .dag {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; margin-bottom: 14px;
+    }
+    .dag h2 { margin: 0 0 12px; font-size: 1.2rem; display: flex; align-items: center; gap: 8px; }
+    .badge {
+      font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+      background: var(--accent-soft); color: var(--accent); padding: 3px 8px; border-radius: 999px;
+    }
+    .maltid { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); }
+    .maltid:first-of-type { border-top: 0; }
+    .maltid .typ { color: var(--muted); font-size: 0.85rem; padding-top: 2px; }
+    .maltid .mat { font-weight: 500; }
+
+    .vy-knapp {
+      display: block; margin: 8px auto 0; background: none; border: 0;
+      color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Matschema</h1>
+      <p class="sub" id="datum"></p>
+    </header>
+    <nav id="dagar"></nav>
+    <section id="innehall"></section>
+    <button class="vy-knapp" id="vy">Visa hela veckan</button>
+  </main>
+
+  <script src="meny.js"></script>
+  <script>
+    const DAGAR = [
+      ["mandag", "Måndag", "Mån"], ["tisdag", "Tisdag", "Tis"], ["onsdag", "Onsdag", "Ons"],
+      ["torsdag", "Torsdag", "Tor"], ["fredag", "Fredag", "Fre"],
+      ["lordag", "Lördag", "Lör"], ["sondag", "Söndag", "Sön"],
+    ];
+    const MALTIDER = [["frukost", "Frukost"], ["lunch", "Lunch"], ["mellis", "Mellis"], ["middag", "Middag"]];
+
+    const idagIndex = (new Date().getDay() + 6) % 7; // måndag = 0
+    let vald = idagIndex;
+    let helaVeckan = false;
+
+    document.getElementById("datum").textContent =
+      new Date().toLocaleDateString("sv-SE", { weekday: "long", day: "numeric", month: "long" });
+
+    function dagKort(i) {
+      const [nyckel, namn] = DAGAR[i];
+      const dag = MENY[nyckel] || {};
+      const rader = MALTIDER.map(([k, etikett]) =>
+        `<div class="maltid"><div class="typ">${etikett}</div><div class="mat">${dag[k] || "–"}</div></div>`
+      ).join("");
+      const badge = i === idagIndex ? '<span class="badge">Idag</span>' : "";
+      return `<article class="dag"><h2>${namn} ${badge}</h2>${rader}</article>`;
+    }
+
+    function rita() {
+      document.getElementById("dagar").innerHTML = DAGAR.map(([, , kort], i) =>
+        `<button data-i="${i}" class="${i === idagIndex ? "idag" : ""} ${!helaVeckan && i === vald ? "vald" : ""}">${kort}</button>`
+      ).join("");
+      document.getElementById("innehall").innerHTML = helaVeckan
+        ? DAGAR.map((_, i) => dagKort(i)).join("")
+        : dagKort(vald);
+      document.getElementById("vy").textContent = helaVeckan ? "Visa en dag" : "Visa hela veckan";
+    }
+
+    document.getElementById("dagar").addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      vald = Number(b.dataset.i);
+      if (helaVeckan) {
+        document.querySelectorAll(".dag")[vald].scrollIntoView({ behavior: "smooth", block: "start" });
+      } else rita();
+    });
+    document.getElementById("vy").addEventListener("click", () => { helaVeckan = !helaVeckan; rita(); });
+
+    rita();
+  </script>
+</body>
+</html>
