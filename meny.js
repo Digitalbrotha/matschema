@@ -42,9 +42,9 @@ const MENY = {
     middag: "Hemgjord pizza",
   },
   sondag: {
-    frukost: "Långfrukost: ägg, bröd, juice",
-    lunch: "Grönsakssoppa",
-    mellis: "Fika – kanelbulle",
-    middag: "Ugnsrostad kyckling med rotfrukter",
+    frukost: "Havregrynsgröt (1 dl) med blåbär + proteinshake",
+    lunch: "200 g flankstek med sallad",
+    mellis: "Grekisk yoghurt med granola + proteinbar",
+    middag: "Torskrygg med kokt potatis, ägg och persiljesås (grädde och smör)",
   },
 };
