@@ -19,6 +19,8 @@
       --accent: #2f6b4f;
       --accent-soft: #e3efe8;
       --border: #e4e1da;
+      --d0: #d9483b; --d1: #e07b1f; --d2: #c29a00; --d3: #2f8f4e;
+      --d4: #1f8a9a; --d5: #3b6fd9; --d6: #8a4fd1;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -29,6 +31,8 @@
         --accent: #6fc49a;
         --accent-soft: #23352c;
         --border: #2c312e;
+        --d0: #f07a6e; --d1: #f3a35a; --d2: #e6c84a; --d3: #6cc98a;
+        --d4: #5cc3d1; --d5: #7ea2f0; --d6: #b88cf0;
       }
     }
     * { box-sizing: border-box; }
@@ -57,20 +61,23 @@
       border-radius: 999px; padding: 8px 12px; font: inherit; font-size: 0.9rem;
       cursor: pointer;
     }
-    nav button.idag { border-color: var(--accent); }
-    nav button.vald { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+    nav button { border-color: var(--dag); border-width: 2px; }
+    nav button.idag { font-weight: 700; }
+    nav button.vald { background: var(--dag); color: var(--bg); font-weight: 600; }
 
     .dag {
-      background: var(--card); border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--dag) 9%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--dag) 30%, var(--border));
+      border-left: 6px solid var(--dag);
       border-radius: 16px; padding: 18px; margin-bottom: 14px;
       scroll-margin-top: 70px;
     }
-    .dag h2 { margin: 0 0 12px; font-size: 1.2rem; display: flex; align-items: center; gap: 8px; }
+    .dag h2 { margin: 0 0 12px; font-size: 1.2rem; display: flex; align-items: center; gap: 8px; color: var(--dag); }
     .badge {
       font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
-      background: var(--accent-soft); color: var(--accent); padding: 3px 8px; border-radius: 999px;
+      background: var(--dag); color: var(--bg); padding: 3px 8px; border-radius: 999px;
     }
-    .maltid { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); }
+    .maltid { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--dag) 20%, var(--border)); }
     .maltid:first-of-type { border-top: 0; }
     .maltid .typ { color: var(--muted); font-size: 0.85rem; padding-top: 2px; }
     .maltid .mat { font-weight: 500; }
@@ -115,12 +122,12 @@
         `<div class="maltid"><div class="typ">${etikett}</div><div class="mat">${dag[k] || "–"}</div></div>`
       ).join("");
       const badge = i === idagIndex ? '<span class="badge">Idag</span>' : "";
-      return `<article class="dag"><h2>${namn} ${badge}</h2>${rader}</article>`;
+      return `<article class="dag" style="--dag:var(--d${i})"><h2>${namn} ${badge}</h2>${rader}</article>`;
     }
 
     function rita() {
       document.getElementById("dagar").innerHTML = DAGAR.map(([, , kort], i) =>
-        `<button data-i="${i}" class="${i === idagIndex ? "idag" : ""} ${!helaVeckan && i === vald ? "vald" : ""}">${kort}</button>`
+        `<button data-i="${i}" style="--dag:var(--d${i})" class="${i === idagIndex ? "idag" : ""} ${!helaVeckan && i === vald ? "vald" : ""}">${kort}</button>`
       ).join("");
       document.getElementById("innehall").innerHTML = helaVeckan
         ? DAGAR.map((_, i) => dagKort(i)).join("")
