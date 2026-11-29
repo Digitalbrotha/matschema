@@ -9,7 +9,7 @@ const MENY = {
     frukost: "Fasta",
     lunch: "Fasta",
     mellis: "Fasta",
-    middag: "Pasta med kycklingfilé och röda linser i tomatsås med lök, vitlök, krossade tomater och grädde",
+    middag: "Ris med kycklingfilé och röda linser i tomatsås med lök, vitlök, krossade tomater och grädde",
   },
   tisdag: {
     frukost: "Yoghurt med müsli och äpple",
