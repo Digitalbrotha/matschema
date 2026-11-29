@@ -6,10 +6,10 @@
 
 const MENY = {
   mandag: {
-    frukost: "Havregrynsgröt med banan och kanel",
-    lunch: "Kycklingwrap med sallad och fetaost",
-    mellis: "Kvarg med blåbär",
-    middag: "Laxfilé med kokt potatis och broccoli",
+    frukost: "Fasta",
+    lunch: "Fasta",
+    mellis: "Fasta",
+    middag: "Pasta med kycklingfilé och röda linser i tomatsås med lök, vitlök, krossade tomater och grädde",
   },
   tisdag: {
     frukost: "Yoghurt med müsli och äpple",
